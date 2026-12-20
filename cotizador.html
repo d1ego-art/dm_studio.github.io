@@ -160,6 +160,42 @@
   .ghost{width:100%;min-height:44px;font-family:var(--ui);font-size:12px;color:var(--muted);background:transparent;border:1px solid var(--line-2);border-radius:8px;cursor:pointer}
   .ghost:active{color:var(--ink);background:var(--bone)}
 
+  /* ===== lámina murallas (plomo y rectitud) ===== */
+  #wallsGroup{display:none;flex-direction:column;gap:14px}
+  body[data-mode="muros"] #wallsGroup{display:flex}
+  body[data-mode="muros"] .panel>.lead, body[data-mode="muros"] .panel>.meas, body[data-mode="muros"] .panel>.group:not(#wallsGroup),
+  body[data-mode="muros"] .panel>.spec, body[data-mode="muros"] .panel>.dl, body[data-mode="muros"] .rail, body[data-mode="muros"] .flyout{display:none}
+  .wseg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .wseg button{min-height:52px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.04);color:var(--bone);font-family:var(--mono);font-size:11px;line-height:1.25;cursor:pointer;padding:4px}
+  .wseg button[aria-selected="true"]{background:var(--bone);color:var(--ink);font-weight:600}
+  .wseg button i{display:block;width:8px;height:8px;border-radius:50%;margin:0 auto 3px;background:#555}
+  .wseg button i.ok,.wbar.ok{--wc:#5fae7a} .wseg button i.warn,.wbar.warn{--wc:#d1624f}
+  .wseg button i.ok{background:#5fae7a}.wseg button i.warn{background:#d1624f}
+  .wbar{position:absolute;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:var(--wc,#6b6760);color:#0b0b0d;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;cursor:pointer;padding:0;z-index:3;white-space:nowrap}
+  .wbar.v{writing-mode:vertical-rl}
+  .wbar[aria-pressed="true"]{box-shadow:0 0 0 3px var(--bone)}
+  .wfield{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .wfield label{font-size:12px;flex:1 1 110px}
+  .wfield input.num{width:84px;height:46px;text-align:center;font:600 17px var(--mono);color:var(--bone);background:rgba(0,0,0,.35);border:1px solid var(--line-2);border-radius:10px;padding:0}
+  .wfield textarea{width:100%;min-height:70px;font:14px var(--ui);color:var(--bone);background:rgba(0,0,0,.35);border:1px solid var(--line-2);border-radius:10px;padding:10px;resize:vertical}
+  .sercard{border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(255,255,255,.025);display:flex;flex-direction:column;gap:10px}
+  .sercard h3{margin:0;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#f4f1ea}
+  .sercard .hint{font-size:11px;line-height:1.45;color:var(--muted);margin:0}
+  .rd{border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:8px}
+  .rd-h{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+  .rd-h input{width:78px;height:44px;text-align:center;font:600 16px var(--mono);color:var(--bone);background:rgba(0,0,0,.35);border:1px solid var(--line-2);border-radius:10px;padding:0}
+  .rd-h .x{margin-left:auto;width:44px;height:44px;border-radius:10px;border:1px solid var(--line-2);background:transparent;color:var(--muted);font-size:20px;cursor:pointer}
+  .rd-b{display:flex;gap:6px}
+  .rd-b button{width:50px;height:50px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:var(--bone);font-size:22px;cursor:pointer;padding:0;user-select:none;-webkit-user-select:none}
+  .rd-b button:active{background:var(--bone);color:var(--ink)}
+  .rd-b input{flex:1;min-width:0;height:50px;text-align:center;font:600 20px var(--mono);color:var(--bone);background:rgba(0,0,0,.35);border:1px solid var(--line-2);border-radius:10px;padding:0}
+  .rd-b input.bad{outline:2px solid #d1624f}
+  .rd .dv{font-family:var(--mono);font-size:11px;color:var(--muted)} .rd .dv.warn{color:#e08a7a} .rd .dv.ok{color:#8fd0a5}
+  .ssum{font-family:var(--mono);font-size:11px;line-height:1.6;color:var(--bone)}
+  .ssum.warn{color:#e08a7a} .ssum.ok{color:#8fd0a5}
+  .addrd{min-height:46px;border:1px dashed var(--line-2);background:transparent;color:var(--bone);border-radius:10px;font-size:13px;cursor:pointer}
+  .tolseg{display:flex;gap:4px}
+
   /* ===== tablet: apaisada = app a pantalla completa, panel con scroll propio ===== */
   @media (min-width:861px) and (max-width:1500px), (pointer:coarse) and (min-width:861px){
     .app{grid-template-columns:minmax(0,1fr) minmax(360px,400px);grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh;min-height:0;overflow:hidden}
@@ -235,8 +271,20 @@
         <button role="tab" aria-selected="true" data-view="A">A</button>
         <button role="tab" aria-selected="false" data-view="BC">B+C</button>
         <button role="tab" aria-selected="false" data-view="COCINA">A+B+C</button>
+        <button role="tab" aria-selected="false" data-view="MUROS">Murallas</button>
       </div>
       <p class="lead">Arrastra el modelo para girarlo. Abre los acabados en el riel de la izquierda.</p>
+
+      <div class="group" id="wallsGroup">
+        <div class="meas-h"><h2>Plomo y rectitud</h2>
+          <div class="stepseg tolseg" id="tolSeg" role="group" aria-label="Tolerancia en mm">
+            <span>tol ±</span><button data-t="2" aria-pressed="false">2</button><button data-t="3" aria-pressed="true">3</button><button data-t="5" aria-pressed="false">5</button><span>mm</span>
+          </div></div>
+        <div class="wseg" id="wallSeg" role="tablist"></div>
+        <div id="wallBody" style="display:flex;flex-direction:column;gap:12px"></div>
+        <button class="dl" id="wallCopy" style="margin-top:0">Copiar resumen</button>
+        <button class="ghost" id="wallReset">Borrar todas las lecturas</button>
+      </div>
 
       <div class="group meas">
         <div class="meas-h"><h2>Medidas · cm</h2>
@@ -322,7 +370,8 @@
                  {w:60, items:[{t:'door', h:68, hv:'bot', hs:'l'}]} ] }
       ]
     },
-    COCINA: { name:'A + B + C', dims:'Conjunto de los tres muebles', price:'$900.000', kitchen:true }
+    COCINA: { name:'A + B + C', dims:'Conjunto de los tres muebles', price:'$900.000', kitchen:true },
+    MUROS: { name:'Murallas', dims:'Plomo y rectitud', price:'—', walls:true }
   };
 
   const rig = document.getElementById('rig');
@@ -474,7 +523,7 @@
     let m=1; ks.forEach(k=>{ const u=UN[k].u,o=ORIG[k]; m=Math.min(m, o.w/u.w*1.0+0.0, 1); });
     return Math.max(0.5, Math.min(1, m));
   }
-  const PRICES = { A:'$403.000', BC:'$527.000', COCINA:'$900.000' };
+  const PRICES = { A:'$403.000', BC:'$527.000', COCINA:'$900.000', MUROS:'—' };
   const SUPPLIERS = { arredondo:'Arredondo', ayg:'MueblesAyG' };
   let currentSupplier='arredondo';
   function updatePrice(){
@@ -498,6 +547,8 @@
     setLabels(V);
     const pw=document.getElementById('planwrap'), sh=document.querySelector('.shadow');
     pw.style.display='none'; rig.style.display='';
+    document.body.dataset.mode=V.walls?'muros':'';
+    if(V.walls){ comboView=false; rig.style.display='none'; sh.style.display='none'; buildPlan(true); renderWalls(); return; }
     if(V.kitchen){ comboView=true; if(!keep){ vBaseX=-15; vBaseY=0; rotX=vBaseX; rotY=vBaseY; } sh.style.display='none'; buildCombo(); return; }
     comboView=false; if(!keep){ vBaseX=-20; vBaseY=-32; rotX=vBaseX; rotY=vBaseY; } sh.style.display='';
     const S=V.scale*vf();
@@ -537,10 +588,10 @@
     {t:'fix',   x:190, y:138, w:90,  d:72,   label:'Refrigerador'},
     {t:'A',     x:280, y:143, w:163, d:67,   label:'A'}
   ];
-  function buildPlan(){
+  function buildPlan(walls){
     const pw=document.getElementById('planwrap'); pw.innerHTML='';
-    const avail=Math.min((pw.clientWidth||600)-40, 640);
-    const ps=avail/ROOM.L;
+    if(walls) pw.style.display='flex';
+    const ps=walls ? Math.max(.3,Math.min(((pw.clientWidth||700)-120)/ROOM.L, ((pw.clientHeight||420)-120)/ROOM.W)) : Math.min((pw.clientWidth||600)-40, 640)/ROOM.L;
     const plan=document.createElement('div'); plan.className='plan';
     plan.style.width=(ROOM.L*ps)+'px'; plan.style.height=(ROOM.W*ps)+'px';
     KIT.forEach(e=>{
@@ -551,6 +602,7 @@
       el.appendChild(lb); plan.appendChild(el);
     });
     pw.appendChild(plan);
+    if(walls){ plan._ps=ps; plan.id='wallPlan'; drawWallBars(plan,ps); }
   }
 
   /* ===== disposición en esquina (según croquis): B+C pared izq, A pared der ===== */
@@ -725,7 +777,7 @@
     const b=e.target.closest('button'); if(!b) return;
     [...seg.children].forEach(x=>x.setAttribute('aria-selected','false'));
     b.setAttribute('aria-selected','true');
-    buildView(b.dataset.view); renderMeas();
+    buildView(b.dataset.view); if(currentView!=='MUROS') renderMeas();
   });
   let rzT; window.addEventListener('resize', ()=>{ clearTimeout(rzT); rzT=setTimeout(()=>buildView(currentView,true), 150); });
 
@@ -833,7 +885,7 @@
   function renderMeas(){
     const body=document.getElementById('measBody'); body.innerHTML=''; measRows=[];
     const wrap=document.createElement('div'); wrap.style.cssText='display:flex;flex-direction:column;gap:10px';
-    VIEW_UNITS[currentView].forEach(k=>{
+    (VIEW_UNITS[currentView]||[]).forEach(k=>{
       const card=document.createElement('div'); card.className='ucard';
       card.innerHTML='<h3>'+UN[k].label+'</h3>';
       fieldsFor(k).forEach(f=>{
@@ -878,6 +930,143 @@
     SEP=SEP0; sync(); rebuildScene(); renderMeas(); save(); });
   (function(){ const h=document.querySelector('header'); const set=()=>document.documentElement.style.setProperty('--hh',h.offsetHeight+'px'); set(); window.addEventListener('resize',set); })();
   load(); sync();
+
+  /* ===== murallas: plomo y rectitud (esquinero con láser horizontal) ===== */
+  const WLS='dm_murallas_v1';
+  const SERIES=[
+    {k:'n', t:'Nivel · láser horizontal', pl:'cm desde la esquina de partida', def:p=>[0,p.len],
+     hint:'Pon el láser en una esquina y mide dónde choca en la esquina contraria. Lectura en mm sobre la línea del láser: + sube, − baja. El primer punto es la referencia.'},
+    {k:'r', t:'Rectitud · a lo largo', pl:'cm desde la esquina de partida', def:p=>[0,p.len/2,p.len],
+     hint:'Distancia (mm) de la muralla a la línea de referencia en cada punto. + hacia afuera, − hacia adentro.'},
+    {k:'pl', t:'Plomo · en altura', pl:'cm de altura desde el piso', def:p=>[0,p.h],
+     hint:'Desvío (mm) de la muralla respecto de la vertical a cada altura. + hacia afuera, − hacia adentro.'}
+  ];
+  const WALL_DEF=[
+    {name:'Fondo (B+C)', len:440},{name:'Derecha (ventana)', len:210},{name:'Frente', len:440},{name:'Izquierda', len:210}];
+  let TOLW=3, activeWall=0, WALLS=[];
+  function newWalls(){
+    return WALL_DEF.map(w=>{ const o={name:w.name,len:w.len,h:240,note:'',s:{}};
+      SERIES.forEach(se=>{ o.s[se.k]=se.def(o).map(p=>({p:r1(p),v:null})); }); return o; });
+  }
+  function loadWalls(){
+    WALLS=newWalls();
+    try{ const o=JSON.parse(localStorage.getItem(WLS)||'null'); if(!o||!Array.isArray(o.w)||o.w.length!==4) return;
+      TOLW=[2,3,5].includes(o.tol)?o.tol:3;
+      o.w.forEach((w,i)=>{ const d=WALLS[i];
+        if(typeof w.len==='number'&&w.len>0) d.len=w.len; if(typeof w.h==='number'&&w.h>0) d.h=w.h; d.note=String(w.note||'').slice(0,500);
+        SERIES.forEach(se=>{ const a=w.s&&w.s[se.k]; if(Array.isArray(a)&&a.length) d.s[se.k]=a.slice(0,30).map(x=>({p:+x.p||0,v:(typeof x.v==='number')?x.v:null})); }); });
+    }catch(e){}
+    document.querySelectorAll('#tolSeg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.t===TOLW)));
+  }
+  function saveWalls(){ try{ localStorage.setItem(WLS,JSON.stringify({tol:TOLW,w:WALLS})); }catch(e){} }
+  function sStat(arr){
+    const v=arr.filter(x=>x.v!==null); if(v.length<2) return null;
+    const base=v[0].v, devs=v.map(x=>r1(x.v-base));
+    const mx=Math.max(...devs.map(Math.abs)); const span=Math.abs(v[v.length-1].p-v[0].p)/100;
+    return {mx, last:devs[devs.length-1], perM:span>0?r1(mx/span):null, bad:mx>TOLW};
+  }
+  function wStatus(w){ let any=false,bad=false; SERIES.forEach(se=>{ const st=sStat(w.s[se.k]); if(st){ any=true; if(st.bad) bad=true; } }); return any?(bad?'warn':'ok'):''; }
+  function wMax(w){ let m=null; SERIES.forEach(se=>{ const st=sStat(w.s[se.k]); if(st) m=Math.max(m||0,st.mx); }); return m; }
+  function drawWallBars(plan,ps){
+    const W=ROOM.L*ps, H=ROOM.W*ps, T=26, g=6;
+    const pos=[ {l:0,t:-T-g,w:W,h:T}, {l:W+g,t:0,w:T,h:H,v:1}, {l:0,t:H+g,w:W,h:T}, {l:-T-g,t:0,w:T,h:H,v:1} ];
+    WALLS.forEach((w,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='wbar'+(wStatus(w)?' '+wStatus(w):'')+(pos[i].v?' v':'');
+      b.style.cssText+=`left:${pos[i].l}px;top:${pos[i].t}px;width:${pos[i].w}px;height:${pos[i].h}px`;
+      const m=wMax(w); b.textContent=(i+1)+' · '+w.name+(m!==null?' · '+fmt(m)+' mm':'');
+      b.setAttribute('aria-pressed',String(i===activeWall)); b.setAttribute('aria-label','Muralla '+(i+1)+' '+w.name);
+      b.addEventListener('click',()=>{ activeWall=i; refreshWallsUI(); });
+      plan.appendChild(b); });
+  }
+  function refreshWallsUI(){
+    const plan=document.getElementById('wallPlan');
+    if(plan){ plan.querySelectorAll('.wbar').forEach(x=>x.remove()); drawWallBars(plan,plan._ps); }
+    const seg=document.getElementById('wallSeg'); seg.innerHTML='';
+    WALLS.forEach((w,i)=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('role','tab'); b.setAttribute('aria-selected',String(i===activeWall));
+      b.innerHTML='<i class="'+wStatus(w)+'"></i>M'+(i+1)+'<br>'+w.name.split(' ')[0]; b.addEventListener('click',()=>{ activeWall=i; refreshWallsUI(); renderWallBody(); }); seg.appendChild(b); });
+  }
+  function renderWalls(){ refreshWallsUI(); renderWallBody(); }
+  const numIn=(val,cls)=>{ const i=document.createElement('input'); i.type='text'; i.inputMode='decimal'; i.autocomplete='off'; if(cls) i.className=cls; i.value=val; return i; };
+  const parse=t=>{ const n=parseFloat(String(t).replace(',','.')); return isNaN(n)?null:n; };
+  function renderWallBody(){
+    const body=document.getElementById('wallBody'); body.innerHTML=''; const w=WALLS[activeWall];
+    const head=document.createElement('div'); head.className='sercard';
+    head.innerHTML='<h3>Muralla '+(activeWall+1)+' · '+w.name+'</h3>';
+    [['Largo (cm)','len'],['Alto (cm)','h']].forEach(([lab,key])=>{
+      const f=document.createElement('div'); f.className='wfield'; const l=document.createElement('label'); l.textContent=lab;
+      const i=numIn(fmt(w[key]),'num'); i.addEventListener('input',()=>{ const n=parse(i.value); if(n&&n>20&&n<2000){ w[key]=n; saveWalls(); } });
+      f.append(l,i); head.appendChild(f); });
+    body.appendChild(head);
+    const sum=()=>{}; 
+    SERIES.forEach(se=>{
+      const card=document.createElement('div'); card.className='sercard';
+      card.innerHTML='<h3>'+se.t+'</h3><p class="hint">'+se.hint+'</p>';
+      const list=document.createElement('div'); list.style.cssText='display:flex;flex-direction:column;gap:8px';
+      const summ=document.createElement('div'); summ.className='ssum';
+      const arr=w.s[se.k];
+      const upd=()=>{
+        const st=sStat(arr);
+        summ.className='ssum'+(st?(st.bad?' warn':' ok'):'');
+        summ.textContent=st?('Desvío máx. '+fmt(st.mx)+' mm · extremo '+(st.last>0?'+':'')+fmt(st.last)+' mm'+(st.perM!==null?' · '+fmt(st.perM)+' mm/m':'')+(st.bad?' · fuera de tolerancia':' · dentro de tolerancia')):'Ingresa al menos 2 lecturas.';
+        const base=arr.find(x=>x.v!==null);
+        list.querySelectorAll('.rd').forEach((el,i)=>{ const dv=el.querySelector('.dv'), x=arr[i];
+          if(x.v===null||!base){ dv.textContent=''; dv.className='dv'; return; }
+          const d=r1(x.v-base.v); dv.textContent=(x===base)?'referencia':('Δ '+(d>0?'+':'')+fmt(d)+' mm'); dv.className='dv'+(x===base?'':(Math.abs(d)>TOLW?' warn':' ok')); });
+        refreshWallsUI2();
+      };
+      const addRow=(x,idx)=>{
+        const el=document.createElement('div'); el.className='rd';
+        const h=document.createElement('div'); h.className='rd-h'; h.append(document.createTextNode('Pos.'));
+        const pi=numIn(fmt(x.p)); pi.addEventListener('input',()=>{ const n=parse(pi.value); if(n!==null&&n>=0){ x.p=n; saveWalls(); upd(); } });
+        const dv=document.createElement('span'); dv.className='dv';
+        const del=document.createElement('button'); del.type='button'; del.className='x'; del.textContent='×'; del.setAttribute('aria-label','Quitar punto');
+        del.addEventListener('click',()=>{ if(arr.length<=1) return; arr.splice(arr.indexOf(x),1); saveWalls(); renderWallBody(); });
+        h.append(pi,document.createTextNode('cm'),dv,del);
+        const b=document.createElement('div'); b.className='rd-b';
+        const vi=numIn(x.v===null?'':fmt(x.v)); vi.placeholder='mm'; vi.setAttribute('aria-label','Lectura en mm');
+        const mk=(t,d)=>{ const bt=document.createElement('button'); bt.type='button'; bt.textContent=t; bt.setAttribute('aria-label',d>0?'Subir 1 mm':'Bajar 1 mm');
+          let t1,t2; const stop=()=>{clearTimeout(t1);clearInterval(t2);};
+          const bump=()=>{ x.v=r1((x.v||0)+d*WSTEP); vi.value=fmt(x.v); vi.classList.remove('bad'); saveWalls(); upd(); };
+          bt.addEventListener('pointerdown',e=>{ e.preventDefault(); stop(); bump(); t1=setTimeout(()=>{t2=setInterval(bump,90);},420); });
+          ['pointerup','pointerleave','pointercancel'].forEach(ev=>bt.addEventListener(ev,stop));
+          bt.addEventListener('click',e=>{ if(e.detail===0) bump(); }); return bt; };
+        const sg=document.createElement('button'); sg.type='button'; sg.textContent='±'; sg.setAttribute('aria-label','Cambiar signo');
+        sg.addEventListener('click',()=>{ if(x.v===null) return; x.v=-x.v; vi.value=fmt(x.v); saveWalls(); upd(); });
+        vi.addEventListener('focus',()=>setTimeout(()=>vi.select(),0));
+        vi.addEventListener('input',()=>{ if(vi.value.trim()===''||vi.value==='-'){ x.v=null; vi.classList.remove('bad'); saveWalls(); upd(); return; }
+          const n=parse(vi.value); if(n===null||Math.abs(n)>500){ vi.classList.add('bad'); return; } vi.classList.remove('bad'); x.v=n; saveWalls(); upd(); });
+        vi.addEventListener('keydown',e=>{ if(e.key==='Enter') vi.blur(); });
+        b.append(mk('−',-1),sg,vi,mk('+',1));
+        el.append(h,b); list.appendChild(el);
+      };
+      arr.forEach(addRow);
+      const add=document.createElement('button'); add.type='button'; add.className='addrd'; add.textContent='+ Agregar punto';
+      add.addEventListener('click',()=>{ const last=arr[arr.length-1]; arr.push({p:last?last.p:0,v:null}); saveWalls(); renderWallBody(); });
+      card.append(list,add,summ); body.appendChild(card); upd();
+    });
+    const nc=document.createElement('div'); nc.className='sercard wfield'; nc.innerHTML='<h3 style="width:100%">Notas</h3>';
+    const ta=document.createElement('textarea'); ta.value=w.note; ta.placeholder='Observaciones de esta muralla…'; ta.maxLength=500;
+    ta.addEventListener('input',()=>{ w.note=ta.value; saveWalls(); }); nc.appendChild(ta); body.appendChild(nc);
+  }
+  let WSTEP=1;
+  function refreshWallsUI2(){ const plan=document.getElementById('wallPlan');
+    if(plan){ plan.querySelectorAll('.wbar').forEach(x=>x.remove()); drawWallBars(plan,plan._ps); }
+    document.querySelectorAll('#wallSeg button').forEach((b,i)=>{ const d=b.querySelector('i'); if(d) d.className=wStatus(WALLS[i]); }); }
+  document.getElementById('tolSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; TOLW=+b.dataset.t;
+    [...b.parentNode.querySelectorAll('button')].forEach(x=>x.setAttribute('aria-pressed',String(x===b))); saveWalls(); renderWalls(); });
+  function wallSummary(){
+    const L=['DM Studio · Plomo y rectitud de murallas ('+new Date().toLocaleDateString('es-CL')+') · tolerancia ±'+TOLW+' mm'];
+    WALLS.forEach((w,i)=>{ L.push('','M'+(i+1)+' '+w.name+' (largo '+fmt(w.len)+' cm, alto '+fmt(w.h)+' cm)');
+      SERIES.forEach(se=>{ const pts=w.s[se.k].filter(x=>x.v!==null); if(!pts.length) return; const st=sStat(w.s[se.k]);
+        L.push('  '+se.t+': '+pts.map(x=>fmt(x.p)+'cm='+(x.v>0?'+':'')+fmt(x.v)).join(' · ')+(st?'  → máx '+fmt(st.mx)+' mm'+(st.bad?' (FUERA)':' (ok)'):'')); });
+      if(w.note) L.push('  Nota: '+w.note); });
+    return L.join('\n');
+  }
+  document.getElementById('wallCopy').addEventListener('click',async e=>{ const b=e.currentTarget, t=wallSummary();
+    try{ await navigator.clipboard.writeText(t); b.textContent='Copiado ✓'; }catch(err){ prompt('Copia el resumen:',t); }
+    setTimeout(()=>b.textContent='Copiar resumen',1500); });
+  document.getElementById('wallReset').addEventListener('click',()=>{ if(!confirm('¿Borrar todas las lecturas de las 4 murallas?')) return;
+    WALLS=newWalls(); saveWalls(); renderWalls(); });
+  loadWalls();
   buildView('A'); renderMeas();
   requestAnimationFrame(frame);   // arrastra para girar; se queda donde lo dejas
   if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{});

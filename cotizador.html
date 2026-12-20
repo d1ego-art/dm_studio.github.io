@@ -2,7 +2,11 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>DM Studio · Cotizador</title>
 <style>
   :root{
@@ -127,6 +131,53 @@
   .tiles .sw{width:100%;height:auto;aspect-ratio:1/1;border-radius:9px}
   .tiles .mat .name{font-size:9px;letter-spacing:0}
 
+
+  /* ===== editor de medidas (terreno) ===== */
+  html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+  button,input{touch-action:manipulation}
+  .scene{touch-action:none;-webkit-user-select:none;user-select:none}
+  .flyout{max-height:calc(100% - 24px);overflow:auto}
+  .meas{display:flex;flex-direction:column;gap:12px}
+  .meas-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .meas-h h2{margin:0}
+  .stepseg{display:flex;gap:4px;align-items:center;font-family:var(--mono);font-size:10px;color:var(--muted)}
+  .stepseg button{min-width:44px;min-height:36px;font-family:var(--mono);font-size:12px;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid transparent;border-radius:8px;cursor:pointer}
+  .stepseg button[aria-pressed="true"]{background:var(--bone);color:var(--ink);font-weight:600}
+  .ucard{border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(255,255,255,.025);display:flex;flex-direction:column;gap:8px}
+  .ucard h3{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 2px;color:#f4f1ea;font-weight:600}
+  .mrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px}
+  .mrow .lab{flex:1 1 92px;font-size:12px;color:var(--bone);line-height:1.25}
+  .mrow .orig{display:block;font-family:var(--mono);font-size:9.5px;color:var(--muted);min-height:12px}
+  .mrow.chg .orig{color:#d6b484}
+  .stp{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+  .stp button{width:46px;height:46px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:var(--bone);font-size:24px;line-height:1;cursor:pointer;padding:0;-webkit-user-select:none;user-select:none}
+  .stp button:active{background:var(--bone);color:var(--ink)}
+  .stp input{width:78px;height:46px;text-align:center;font:600 18px var(--mono);color:var(--bone);background:rgba(0,0,0,.35);border:1px solid var(--line-2);border-radius:10px;padding:0;-webkit-appearance:none;appearance:none}
+  .stp input:focus{outline:2px solid var(--bone);outline-offset:1px}
+  .stp input.bad{outline:2px solid #d1624f}
+  .mrow.chg .stp input{border-color:#d6b484}
+  .meas-note{font-size:11px;line-height:1.5;color:#d6b484;margin:0}
+  .ghost{width:100%;min-height:44px;font-family:var(--ui);font-size:12px;color:var(--muted);background:transparent;border:1px solid var(--line-2);border-radius:8px;cursor:pointer}
+  .ghost:active{color:var(--ink);background:var(--bone)}
+
+  /* ===== tablet: apaisada = app a pantalla completa, panel con scroll propio ===== */
+  @media (min-width:861px) and (max-width:1500px), (pointer:coarse) and (min-width:861px){
+    .app{grid-template-columns:minmax(0,1fr) minmax(360px,400px);grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh;min-height:0;overflow:hidden}
+    header{padding:12px 22px;padding-top:max(12px,env(safe-area-inset-top))}
+    .stage{min-height:0;height:100%}
+    .panel{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+    .spec{margin-top:6px}
+  }
+  @media (pointer:coarse){
+    .seg button{min-height:44px;font-size:13px}
+    .linkrow{padding:13px 12px}
+    .linkrow .n{font-size:12px}
+    .dl{min-height:50px;font-size:14px}
+    .railbtn{width:58px;height:58px}
+    .railbtn span{display:none}
+    .flyx{width:44px;height:44px;font-size:24px}
+  }
+
   @media print{
     @page{margin:16mm}
     body{background:#fff !important;color:#111}
@@ -147,7 +198,8 @@
   @media (max-width:860px){
     .app{grid-template-columns:1fr}
     .panel{border-left:0;border-top:1px solid var(--line)}
-    .stage{min-height:440px}
+    .stage{position:sticky;top:var(--hh,57px);z-index:10;height:46vh;height:46dvh;min-height:300px;background:#0b0b0d}
+    header{min-height:var(--hh,57px);padding:12px 18px}
   }
 </style>
 </head>
@@ -185,6 +237,16 @@
         <button role="tab" aria-selected="false" data-view="COCINA">A+B+C</button>
       </div>
       <p class="lead">Arrastra el modelo para girarlo. Abre los acabados en el riel de la izquierda.</p>
+
+      <div class="group meas">
+        <div class="meas-h"><h2>Medidas · cm</h2>
+          <div class="stepseg" id="stepSeg" role="group" aria-label="Paso">
+            <button data-s="0.1" aria-pressed="false">0.1</button><button data-s="0.5" aria-pressed="false">0.5</button><button data-s="1" aria-pressed="true">1</button>
+          </div></div>
+        <div id="measBody"></div>
+        <p class="meas-note" id="measNote" hidden>Medidas modificadas: el precio mostrado es referencial y no se recalcula.</p>
+        <button class="ghost" id="measReset">Restablecer medidas originales</button>
+      </div>
 
       <div class="group">
         <h2>Encimera</h2>
@@ -401,7 +463,17 @@
 
   let currentView='A';
   let aRotY=-180, aX=420, aZ=174, bcX=306, bcZ=31, comboView=false;
-  function vf(){ const w=window.innerWidth; return w<400?0.6 : w<560?0.72 : w<860?0.85 : 1; }
+  function vf(){
+    const st=document.querySelector('.stage'); const w=st?st.clientWidth:window.innerWidth, h=st?st.clientHeight:window.innerHeight;
+    const f=Math.min(w/900, h/640, 1.1);
+    return Math.max(0.45, f) * modelFit();
+  }
+  function modelFit(){ // reduce si las medidas crecen respecto al original
+    if(typeof ORIG==='undefined') return 1;
+    const ks=(VIEW_UNITS[currentView]||['A']);
+    let m=1; ks.forEach(k=>{ const u=UN[k].u,o=ORIG[k]; m=Math.min(m, o.w/u.w*1.0+0.0, 1); });
+    return Math.max(0.5, Math.min(1, m));
+  }
   const PRICES = { A:'$403.000', BC:'$527.000', COCINA:'$900.000' };
   const SUPPLIERS = { arredondo:'Arredondo', ayg:'MueblesAyG' };
   let currentSupplier='arredondo';
@@ -420,14 +492,14 @@
     document.getElementById('pdTitle').textContent=V.name;
     document.getElementById('pdDims').textContent=V.dims;
   }
-  function buildView(key){
+  function buildView(key, keep){
     currentView=key;
     const V=VIEWS[key];
     setLabels(V);
     const pw=document.getElementById('planwrap'), sh=document.querySelector('.shadow');
     pw.style.display='none'; rig.style.display='';
-    if(V.kitchen){ comboView=true; vBaseX=-15; vBaseY=0; rotX=vBaseX; rotY=vBaseY; sh.style.display='none'; buildCombo(); return; }
-    comboView=false; vBaseX=-20; vBaseY=-32; rotX=vBaseX; rotY=vBaseY; sh.style.display='';
+    if(V.kitchen){ comboView=true; if(!keep){ vBaseX=-15; vBaseY=0; rotX=vBaseX; rotY=vBaseY; } sh.style.display='none'; buildCombo(); return; }
+    comboView=false; if(!keep){ vBaseX=-20; vBaseY=-32; rotX=vBaseX; rotY=vBaseY; } sh.style.display='';
     const S=V.scale*vf();
     rig.innerHTML='';
     // centro vertical del grupo
@@ -653,14 +725,15 @@
     const b=e.target.closest('button'); if(!b) return;
     [...seg.children].forEach(x=>x.setAttribute('aria-selected','false'));
     b.setAttribute('aria-selected','true');
-    buildView(b.dataset.view);
+    buildView(b.dataset.view); renderMeas();
   });
-  let rzT; window.addEventListener('resize', ()=>{ clearTimeout(rzT); rzT=setTimeout(()=>buildView(currentView), 150); });
+  let rzT; window.addEventListener('resize', ()=>{ clearTimeout(rzT); rzT=setTimeout(()=>buildView(currentView,true), 150); });
 
   /* ===== descarga PDF ===== */
   document.getElementById('downloadBtn').addEventListener('click', ()=>{
     document.getElementById('pdDate').textContent=new Date().toLocaleDateString('es-CL');
     document.getElementById('pdPrice').textContent=document.getElementById('headPrice').textContent;
+    document.getElementById('pdDims').textContent=VIEWS[currentView].dims+(isModified()?'  ·  medidas ajustadas en terreno (precio referencial)':'');
     window.print();
   });
 
@@ -687,8 +760,127 @@
     rig.style.transform=`rotateX(${curX}deg) rotateY(${curY}deg)`;
     requestAnimationFrame(frame);
   }
-  buildView('A');
+
+  /* ===== editor de medidas en terreno ===== */
+  const UN={ A:{label:'Mueble A', u:VIEWS.A.units[0]}, B:{label:'Mueble B', u:VIEWS.BC.units[0]}, C:{label:'Mueble C', u:VIEWS.BC.units[1]} };
+  const VIEW_UNITS={ A:['A'], BC:['B','C'], COCINA:['A','B','C'] };
+  const ORIG={}; Object.keys(UN).forEach(k=>{ const u=UN[k].u; ORIG[k]={w:u.w,d:u.d,h:u.h,zoc:u.zoc,secs:u.secs.map(x=>x.w)}; });
+  const SEP0=55; let SEP=SEP0;
+  const ANCHOR={ aRight:aX+UN.A.u.w/2, aBack:aZ+UN.A.u.d/2, bcLeft:bcX-UN.B.u.w/2, bcBack:bcZ-UN.B.u.d/2 };
+  let STEP=1; const LS='dm_medidas_v1';
+  const r1=n=>Math.round(n*10)/10;
+  const fmt=n=>String(r1(n));
+  function sync(){
+    ['A','B','C'].forEach(k=>{
+      const u=UN[k].u;
+      u.w=r1(u.secs.reduce((a,x)=>a+x.w,0));
+      const usable=u.h-u.zoc;
+      u.secs.forEach(sec=>{
+        const rest=sec.items.slice(1).reduce((a,it)=>a+it.h,0);
+        sec.items[0].h=r1(Math.max(5,usable-rest));
+      });
+    });
+    const A=UN.A.u,B=UN.B.u,C=UN.C.u;
+    C.baseY=r1(B.h+CT+SEP); C.cz=-(B.d-C.d)/2;
+    aX=ANCHOR.aRight-A.w/2; aZ=ANCHOR.aBack-A.d/2;
+    bcX=ANCHOR.bcLeft+B.w/2; bcZ=ANCHOR.bcBack+B.d/2;
+    const D=u=>fmt(u.w)+'×'+fmt(u.d)+'×'+fmt(u.h);
+    VIEWS.A.dims=fmt(A.w)+' × '+fmt(A.d)+' × '+fmt(A.h)+' cm';
+    VIEWS.BC.dims='B '+D(B)+' · C '+D(C)+' · separación '+fmt(SEP);
+  }
+  function isModified(){
+    return SEP!==SEP0 || Object.keys(UN).some(k=>{ const u=UN[k].u,o=ORIG[k];
+      return u.d!==o.d||u.h!==o.h||u.zoc!==o.zoc||u.secs.some((x,i)=>x.w!==o.secs[i]); });
+  }
+  function save(){ try{ const o={SEP}; Object.keys(UN).forEach(k=>{const u=UN[k].u; o[k]={d:u.d,h:u.h,zoc:u.zoc,secs:u.secs.map(x=>x.w)};}); localStorage.setItem(LS,JSON.stringify(o)); }catch(e){} }
+  function load(){ try{
+    const o=JSON.parse(localStorage.getItem(LS)||'null'); if(!o) return;
+    const ok=(v,a,b)=>typeof v==='number'&&v>=a&&v<=b;
+    Object.keys(UN).forEach(k=>{ const u=UN[k].u,s=o[k]; if(!s) return;
+      if(ok(s.d,10,120)) u.d=s.d; if(ok(s.h,20,260)) u.h=s.h; if(ok(s.zoc,0,30)&&ORIG[k].zoc>0) u.zoc=s.zoc;
+      if(Array.isArray(s.secs)&&s.secs.length===u.secs.length&&s.secs.every(v=>ok(v,10,250))) u.secs.forEach((x,i)=>x.w=s.secs[i]); });
+    if(ok(o.SEP,0,200)) SEP=o.SEP;
+  }catch(e){} }
+  const secName=(sec,i)=>{ const t=sec.items.map(it=>it.t); const n='Módulo '+(i+1);
+    return t.includes('panel')?n+' · panel/campana' : t.includes('door2')?n+' · puertas + cajón' : n+' · puerta'; };
+  function fieldsFor(k){
+    const u=UN[k].u,o=ORIG[k]; const f=[];
+    f.push({lab:'Ancho total',min:20,max:400,orig:o.w,get:()=>u.w,set:v=>{ const fac=v/u.w; let acc=0;
+      u.secs.forEach((x,i)=>{ x.w=(i===u.secs.length-1)?r1(v-acc):r1(x.w*fac); acc+=x.w; }); }});
+    f.push({lab:'Fondo',min:10,max:120,orig:o.d,get:()=>u.d,set:v=>{u.d=v;}});
+    f.push({lab:'Alto',min:20,max:260,orig:o.h,get:()=>u.h,set:v=>{u.h=v;}});
+    if(o.zoc>0) f.push({lab:'Zócalo',min:0,max:30,orig:o.zoc,get:()=>u.zoc,set:v=>{u.zoc=v;}});
+    u.secs.forEach((sec,i)=>f.push({lab:secName(sec,i),min:10,max:250,orig:o.secs[i],get:()=>sec.w,set:v=>{sec.w=v;}}));
+    if(k==='C') f.push({lab:'Separación sobre B',min:0,max:200,orig:SEP0,get:()=>SEP,set:v=>{SEP=v;}});
+    return f;
+  }
+  let measRows=[];
+  function rebuildScene(){ buildView(currentView,true); }
+  function refreshMeas(skip){
+    measRows.forEach(r=>{
+      const v=r.f.get(), chg=Math.abs(v-r.f.orig)>1e-6;
+      if(r.input!==skip){ r.input.value=fmt(v); r.input.classList.remove('bad'); }
+      r.row.classList.toggle('chg',chg);
+      const d=r1(v-r.f.orig);
+      r.orig.textContent=chg?('orig '+fmt(r.f.orig)+' · '+(d>0?'+':'')+fmt(d)):'orig '+fmt(r.f.orig);
+    });
+    document.getElementById('measNote').hidden=!isModified();
+  }
+  function commit(f,v,skip){
+    v=r1(v); if(!(v>=f.min&&v<=f.max)) return false;
+    f.set(v); sync(); rebuildScene(); refreshMeas(skip); save(); return true;
+  }
+  function renderMeas(){
+    const body=document.getElementById('measBody'); body.innerHTML=''; measRows=[];
+    const wrap=document.createElement('div'); wrap.style.cssText='display:flex;flex-direction:column;gap:10px';
+    VIEW_UNITS[currentView].forEach(k=>{
+      const card=document.createElement('div'); card.className='ucard';
+      card.innerHTML='<h3>'+UN[k].label+'</h3>';
+      fieldsFor(k).forEach(f=>{
+        const row=document.createElement('div'); row.className='mrow';
+        const lab=document.createElement('div'); lab.className='lab';
+        lab.appendChild(document.createTextNode(f.lab));
+        const orig=document.createElement('span'); orig.className='orig'; lab.appendChild(orig);
+        const stp=document.createElement('div'); stp.className='stp';
+        const mk=(t,dir,al)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=t; b.setAttribute('aria-label',al+' '+f.lab); b.dataset.dir=dir; return b; };
+        const minus=mk('−',-1,'Disminuir'), plus=mk('+',1,'Aumentar');
+        const input=document.createElement('input'); input.type='text'; input.inputMode='decimal'; input.autocomplete='off';
+        input.setAttribute('aria-label',UN[k].label+' '+f.lab+' (cm)'); input.enterKeyHint='done';
+        const bump=dir=>commit(f, f.get()+dir*STEP, null);
+        [minus,plus].forEach(b=>{
+          let t1=null,t2=null; const stop=()=>{ clearTimeout(t1); clearInterval(t2); t1=t2=null; };
+          b.addEventListener('pointerdown',e=>{ e.preventDefault(); if(input===document.activeElement) input.blur(); stop(); bump(+b.dataset.dir);
+            t1=setTimeout(()=>{ t2=setInterval(()=>{ if(!bump(+b.dataset.dir)) stop(); },80); },420); });
+          ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));
+          b.addEventListener('click',e=>{ if(e.detail===0) bump(+b.dataset.dir); }); // teclado
+          b.addEventListener('contextmenu',e=>e.preventDefault());
+        });
+        input.addEventListener('focus',()=>setTimeout(()=>input.select(),0));
+        input.addEventListener('input',()=>{
+          const n=parseFloat(input.value.replace(',','.'));
+          if(isNaN(n)||!commit(f,n,input)) input.classList.add('bad'); else input.classList.remove('bad'); });
+        input.addEventListener('blur',()=>refreshMeas(null));
+        input.addEventListener('keydown',e=>{ if(e.key==='Enter') input.blur();
+          if(e.key==='ArrowUp'){ e.preventDefault(); bump(1);} if(e.key==='ArrowDown'){ e.preventDefault(); bump(-1);} });
+        stp.append(minus,input,plus); row.append(lab,stp); card.appendChild(row);
+        measRows.push({f,row,input,orig});
+      });
+      wrap.appendChild(card);
+    });
+    body.appendChild(wrap); refreshMeas(null);
+  }
+  document.getElementById('stepSeg').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return; STEP=parseFloat(b.dataset.s);
+    [...b.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b))); });
+  document.getElementById('measReset').addEventListener('click',()=>{
+    if(!isModified()||!confirm('¿Volver a las medidas originales?')) return;
+    Object.keys(UN).forEach(k=>{ const u=UN[k].u,o=ORIG[k]; u.d=o.d;u.h=o.h;u.zoc=o.zoc; u.secs.forEach((x,i)=>x.w=o.secs[i]); });
+    SEP=SEP0; sync(); rebuildScene(); renderMeas(); save(); });
+  (function(){ const h=document.querySelector('header'); const set=()=>document.documentElement.style.setProperty('--hh',h.offsetHeight+'px'); set(); window.addEventListener('resize',set); })();
+  load(); sync();
+  buildView('A'); renderMeas();
   requestAnimationFrame(frame);   // arrastra para girar; se queda donde lo dejas
+  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>

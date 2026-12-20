@@ -2,11 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0b0d">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DM Studio · Cotizador</title>
 <style>
   :root{
@@ -131,89 +127,6 @@
   .tiles .sw{width:100%;height:auto;aspect-ratio:1/1;border-radius:9px}
   .tiles .mat .name{font-size:9px;letter-spacing:0}
 
-
-  /* ===== editor de medidas (terreno) ===== */
-  html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
-  button,input{touch-action:manipulation}
-  .scene{touch-action:none;-webkit-user-select:none;user-select:none}
-  .flyout{max-height:calc(100% - 24px);overflow:auto}
-  .meas{display:flex;flex-direction:column;gap:12px}
-  .meas-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
-  .meas-h h2{margin:0}
-  .stepseg{display:flex;gap:4px;align-items:center;font-family:var(--mono);font-size:10px;color:var(--muted)}
-  .stepseg button{min-width:44px;min-height:36px;font-family:var(--mono);font-size:12px;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid transparent;border-radius:8px;cursor:pointer}
-  .stepseg button[aria-pressed="true"]{background:var(--bone);color:var(--ink);font-weight:600}
-  .ucard{border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(255,255,255,.025);display:flex;flex-direction:column;gap:8px}
-  .ucard h3{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 2px;color:#f4f1ea;font-weight:600}
-  .mrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px}
-  .mrow .lab{flex:1 1 92px;font-size:12px;color:var(--bone);line-height:1.25}
-  .mrow .orig{display:block;font-family:var(--mono);font-size:9.5px;color:var(--muted);min-height:12px}
-  .mrow.chg .orig{color:#d6b484}
-  .stp{display:flex;align-items:center;gap:6px;flex:0 0 auto}
-  .stp button{width:46px;height:46px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:var(--bone);font-size:24px;line-height:1;cursor:pointer;padding:0;-webkit-user-select:none;user-select:none}
-  .stp button:active{background:var(--bone);color:var(--ink)}
-  .stp input{width:78px;height:46px;text-align:center;font:600 18px var(--mono);color:var(--bone);background:rgba(0,0,0,.35);border:1px solid var(--line-2);border-radius:10px;padding:0;-webkit-appearance:none;appearance:none}
-  .stp input:focus{outline:2px solid var(--bone);outline-offset:1px}
-  .stp input.bad{outline:2px solid #d1624f}
-  .mrow.chg .stp input{border-color:#d6b484}
-  .meas-note{font-size:11px;line-height:1.5;color:#d6b484;margin:0}
-  .ghost{width:100%;min-height:44px;font-family:var(--ui);font-size:12px;color:var(--muted);background:transparent;border:1px solid var(--line-2);border-radius:8px;cursor:pointer}
-  .ghost:active{color:var(--ink);background:var(--bone)}
-
-  /* ===== lámina murallas (plomo y rectitud) ===== */
-  #wallsGroup{display:none;flex-direction:column;gap:14px}
-  body[data-mode="muros"] #wallsGroup{display:flex}
-  body[data-mode="muros"] .panel>.lead, body[data-mode="muros"] .panel>.meas, body[data-mode="muros"] .panel>.group:not(#wallsGroup),
-  body[data-mode="muros"] .panel>.spec, body[data-mode="muros"] .panel>.dl, body[data-mode="muros"] .rail, body[data-mode="muros"] .flyout{display:none}
-  .wseg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-  .wseg button{min-height:52px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.04);color:var(--bone);font-family:var(--mono);font-size:11px;line-height:1.25;cursor:pointer;padding:4px}
-  .wseg button[aria-selected="true"]{background:var(--bone);color:var(--ink);font-weight:600}
-  .wseg button i{display:block;width:8px;height:8px;border-radius:50%;margin:0 auto 3px;background:#555}
-  .wseg button i.ok,.wbar.ok{--wc:#5fae7a} .wseg button i.warn,.wbar.warn{--wc:#d1624f}
-  .wseg button i.ok{background:#5fae7a}.wseg button i.warn{background:#d1624f}
-  .wbar{position:absolute;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:var(--wc,#6b6760);color:#0b0b0d;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;cursor:pointer;padding:0;z-index:3;white-space:nowrap}
-  .wbar.v{writing-mode:vertical-rl}
-  .wbar[aria-pressed="true"]{box-shadow:0 0 0 3px var(--bone)}
-  .wfield{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-  .wfield label{font-size:12px;flex:1 1 110px}
-  .wfield input.num{width:84px;height:46px;text-align:center;font:600 17px var(--mono);color:var(--bone);background:rgba(0,0,0,.35);border:1px solid var(--line-2);border-radius:10px;padding:0}
-  .wfield textarea{width:100%;min-height:70px;font:14px var(--ui);color:var(--bone);background:rgba(0,0,0,.35);border:1px solid var(--line-2);border-radius:10px;padding:10px;resize:vertical}
-  .sercard{border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(255,255,255,.025);display:flex;flex-direction:column;gap:10px}
-  .sercard h3{margin:0;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#f4f1ea}
-  .sercard .hint{font-size:11px;line-height:1.45;color:var(--muted);margin:0}
-  .rd{border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:8px}
-  .rd-h{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
-  .rd-h input{width:78px;height:44px;text-align:center;font:600 16px var(--mono);color:var(--bone);background:rgba(0,0,0,.35);border:1px solid var(--line-2);border-radius:10px;padding:0}
-  .rd-h .x{margin-left:auto;width:44px;height:44px;border-radius:10px;border:1px solid var(--line-2);background:transparent;color:var(--muted);font-size:20px;cursor:pointer}
-  .rd-b{display:flex;gap:6px}
-  .rd-b button{width:50px;height:50px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:var(--bone);font-size:22px;cursor:pointer;padding:0;user-select:none;-webkit-user-select:none}
-  .rd-b button:active{background:var(--bone);color:var(--ink)}
-  .rd-b input{flex:1;min-width:0;height:50px;text-align:center;font:600 20px var(--mono);color:var(--bone);background:rgba(0,0,0,.35);border:1px solid var(--line-2);border-radius:10px;padding:0}
-  .rd-b input.bad{outline:2px solid #d1624f}
-  .rd .dv{font-family:var(--mono);font-size:11px;color:var(--muted)} .rd .dv.warn{color:#e08a7a} .rd .dv.ok{color:#8fd0a5}
-  .ssum{font-family:var(--mono);font-size:11px;line-height:1.6;color:var(--bone)}
-  .ssum.warn{color:#e08a7a} .ssum.ok{color:#8fd0a5}
-  .addrd{min-height:46px;border:1px dashed var(--line-2);background:transparent;color:var(--bone);border-radius:10px;font-size:13px;cursor:pointer}
-  .tolseg{display:flex;gap:4px}
-
-  /* ===== tablet: apaisada = app a pantalla completa, panel con scroll propio ===== */
-  @media (min-width:861px) and (max-width:1500px), (pointer:coarse) and (min-width:861px){
-    .app{grid-template-columns:minmax(0,1fr) minmax(360px,400px);grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh;min-height:0;overflow:hidden}
-    header{padding:12px 22px;padding-top:max(12px,env(safe-area-inset-top))}
-    .stage{min-height:0;height:100%}
-    .panel{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:max(24px,env(safe-area-inset-bottom))}
-    .spec{margin-top:6px}
-  }
-  @media (pointer:coarse){
-    .seg button{min-height:44px;font-size:13px}
-    .linkrow{padding:13px 12px}
-    .linkrow .n{font-size:12px}
-    .dl{min-height:50px;font-size:14px}
-    .railbtn{width:58px;height:58px}
-    .railbtn span{display:none}
-    .flyx{width:44px;height:44px;font-size:24px}
-  }
-
   @media print{
     @page{margin:16mm}
     body{background:#fff !important;color:#111}
@@ -230,26 +143,11 @@
     .pd-sw{width:34px;height:34px;border-radius:6px;object-fit:cover;vertical-align:middle;margin-right:12px;border:1px solid #ccc}
     .pd-total{display:flex;justify-content:space-between;font-size:20px;font-weight:700;margin-top:24px;border-top:2px solid #111;padding-top:14px}
     .pd-foot{font-family:var(--mono);font-size:10px;color:#888;letter-spacing:.08em;margin-top:34px}
-    body[data-print="sheet"] .print-doc{display:none !important}
-    body[data-print="sheet"] .sheet-doc{display:block !important}
-    .sheet-doc{color:#111;font-family:var(--ui);font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    .sheet-doc h2{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;margin:16px 0 6px;border-bottom:1px solid #111;padding-bottom:3px}
-    .sheet-doc h3{font-size:12px;margin:10px 0 4px}
-    .sheet-doc table{width:100%;border-collapse:collapse;margin-bottom:4px}
-    .sheet-doc th,.sheet-doc td{border-bottom:1px solid #ddd;padding:3px 6px;text-align:left;font-size:10.5px}
-    .sheet-doc th{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#666}
-    .sheet-doc td.n,.sheet-doc th.n{text-align:right;font-family:var(--mono)}
-    .sheet-doc .bad{color:#b3261e;font-weight:700} .sheet-doc .good{color:#1b7a43}
-    .sheet-doc .wall{break-inside:avoid;margin-bottom:8px}
-    .sheet-doc .sm{font-family:var(--mono);font-size:10px;margin:2px 0}
-    .sheet-doc .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
   }
-  .sheet-doc{display:none}
   @media (max-width:860px){
     .app{grid-template-columns:1fr}
     .panel{border-left:0;border-top:1px solid var(--line)}
-    .stage{position:sticky;top:var(--hh,57px);z-index:10;height:46vh;height:46dvh;min-height:300px;background:#0b0b0d}
-    header{min-height:var(--hh,57px);padding:12px 18px}
+    .stage{min-height:440px}
   }
 </style>
 </head>
@@ -285,32 +183,8 @@
         <button role="tab" aria-selected="true" data-view="A">A</button>
         <button role="tab" aria-selected="false" data-view="BC">B+C</button>
         <button role="tab" aria-selected="false" data-view="COCINA">A+B+C</button>
-        <button role="tab" aria-selected="false" data-view="MUROS">Murallas</button>
       </div>
       <p class="lead">Arrastra el modelo para girarlo. Abre los acabados en el riel de la izquierda.</p>
-
-      <div class="group" id="wallsGroup">
-        <div class="meas-h"><h2>Plomo y rectitud</h2>
-          <div class="stepseg tolseg" id="tolSeg" role="group" aria-label="Tolerancia en mm">
-            <span>tol ±</span><button data-t="2" aria-pressed="false">2</button><button data-t="3" aria-pressed="true">3</button><button data-t="5" aria-pressed="false">5</button><span>mm</span>
-          </div></div>
-        <div class="wseg" id="wallSeg" role="tablist"></div>
-        <div id="wallBody" style="display:flex;flex-direction:column;gap:12px"></div>
-        <button class="dl" id="wallExport" style="margin-top:0">Exportar lámina · PDF</button>
-        <button class="ghost" id="wallCopy">Copiar resumen</button>
-        <button class="ghost" id="wallReset">Borrar todas las lecturas</button>
-      </div>
-
-      <div class="group meas">
-        <div class="meas-h"><h2>Medidas · cm</h2>
-          <div class="stepseg" id="stepSeg" role="group" aria-label="Paso">
-            <button data-s="0.1" aria-pressed="false">0.1</button><button data-s="0.5" aria-pressed="false">0.5</button><button data-s="1" aria-pressed="true">1</button>
-          </div></div>
-        <div id="measBody"></div>
-        <p class="meas-note" id="measNote" hidden>Medidas modificadas: el precio mostrado es referencial y no se recalcula.</p>
-        <button class="dl" id="measExport" style="margin-top:0">Exportar lámina · PDF</button>
-        <button class="ghost" id="measReset">Restablecer medidas originales</button>
-      </div>
 
       <div class="group">
         <h2>Encimera</h2>
@@ -334,7 +208,6 @@
     </aside>
   </div>
 
-  <div class="sheet-doc" id="sheetDoc" aria-hidden="true"></div>
   <div class="print-doc" id="printDoc" aria-hidden="true">
     <div class="pd-head"><div class="pd-brand">DM STUDIO</div><div class="pd-sub">Cotización preliminar</div></div>
     <div class="pd-title" id="pdTitle">Mueble A</div>
@@ -387,8 +260,7 @@
                  {w:60, items:[{t:'door', h:68, hv:'bot', hs:'l'}]} ] }
       ]
     },
-    COCINA: { name:'A + B + C', dims:'Conjunto de los tres muebles', price:'$900.000', kitchen:true },
-    MUROS: { name:'Murallas', dims:'Plomo y rectitud', price:'—', walls:true }
+    COCINA: { name:'A + B + C', dims:'Conjunto de los tres muebles', price:'$900.000', kitchen:true }
   };
 
   const rig = document.getElementById('rig');
@@ -529,18 +401,8 @@
 
   let currentView='A';
   let aRotY=-180, aX=420, aZ=174, bcX=306, bcZ=31, comboView=false;
-  function vf(){
-    const st=document.querySelector('.stage'); const w=st?st.clientWidth:window.innerWidth, h=st?st.clientHeight:window.innerHeight;
-    const f=Math.min(w/900, h/640, 1.1);
-    return Math.max(0.45, f) * modelFit();
-  }
-  function modelFit(){ // reduce si las medidas crecen respecto al original
-    if(typeof ORIG==='undefined') return 1;
-    const ks=(VIEW_UNITS[currentView]||['A']);
-    let m=1; ks.forEach(k=>{ const u=UN[k].u,o=ORIG[k]; m=Math.min(m, o.w/u.w*1.0+0.0, 1); });
-    return Math.max(0.5, Math.min(1, m));
-  }
-  const PRICES = { A:'$403.000', BC:'$527.000', COCINA:'$900.000', MUROS:'—' };
+  function vf(){ const w=window.innerWidth; return w<400?0.6 : w<560?0.72 : w<860?0.85 : 1; }
+  const PRICES = { A:'$403.000', BC:'$527.000', COCINA:'$900.000' };
   const SUPPLIERS = { arredondo:'Arredondo', ayg:'MueblesAyG' };
   let currentSupplier='arredondo';
   function updatePrice(){
@@ -558,16 +420,14 @@
     document.getElementById('pdTitle').textContent=V.name;
     document.getElementById('pdDims').textContent=V.dims;
   }
-  function buildView(key, keep){
+  function buildView(key){
     currentView=key;
     const V=VIEWS[key];
     setLabels(V);
     const pw=document.getElementById('planwrap'), sh=document.querySelector('.shadow');
     pw.style.display='none'; rig.style.display='';
-    document.body.dataset.mode=V.walls?'muros':'';
-    if(V.walls){ comboView=false; rig.style.display='none'; sh.style.display='none'; buildPlan(true); renderWalls(); return; }
-    if(V.kitchen){ comboView=true; if(!keep){ vBaseX=-15; vBaseY=0; rotX=vBaseX; rotY=vBaseY; } sh.style.display='none'; buildCombo(); return; }
-    comboView=false; if(!keep){ vBaseX=-20; vBaseY=-32; rotX=vBaseX; rotY=vBaseY; } sh.style.display='';
+    if(V.kitchen){ comboView=true; vBaseX=-15; vBaseY=0; rotX=vBaseX; rotY=vBaseY; sh.style.display='none'; buildCombo(); return; }
+    comboView=false; vBaseX=-20; vBaseY=-32; rotX=vBaseX; rotY=vBaseY; sh.style.display='';
     const S=V.scale*vf();
     rig.innerHTML='';
     // centro vertical del grupo
@@ -605,10 +465,10 @@
     {t:'fix',   x:190, y:138, w:90,  d:72,   label:'Refrigerador'},
     {t:'A',     x:280, y:143, w:163, d:67,   label:'A'}
   ];
-  function buildPlan(walls){
+  function buildPlan(){
     const pw=document.getElementById('planwrap'); pw.innerHTML='';
-    if(walls) pw.style.display='flex';
-    const ps=walls ? Math.max(.3,Math.min(((pw.clientWidth||700)-120)/ROOM.L, ((pw.clientHeight||420)-120)/ROOM.W)) : Math.min((pw.clientWidth||600)-40, 640)/ROOM.L;
+    const avail=Math.min((pw.clientWidth||600)-40, 640);
+    const ps=avail/ROOM.L;
     const plan=document.createElement('div'); plan.className='plan';
     plan.style.width=(ROOM.L*ps)+'px'; plan.style.height=(ROOM.W*ps)+'px';
     KIT.forEach(e=>{
@@ -619,7 +479,6 @@
       el.appendChild(lb); plan.appendChild(el);
     });
     pw.appendChild(plan);
-    if(walls){ plan._ps=ps; plan.id='wallPlan'; drawWallBars(plan,ps); }
   }
 
   /* ===== disposición en esquina (según croquis): B+C pared izq, A pared der ===== */
@@ -794,15 +653,14 @@
     const b=e.target.closest('button'); if(!b) return;
     [...seg.children].forEach(x=>x.setAttribute('aria-selected','false'));
     b.setAttribute('aria-selected','true');
-    buildView(b.dataset.view); if(currentView!=='MUROS') renderMeas();
+    buildView(b.dataset.view);
   });
-  let rzT; window.addEventListener('resize', ()=>{ clearTimeout(rzT); rzT=setTimeout(()=>buildView(currentView,true), 150); });
+  let rzT; window.addEventListener('resize', ()=>{ clearTimeout(rzT); rzT=setTimeout(()=>buildView(currentView), 150); });
 
   /* ===== descarga PDF ===== */
   document.getElementById('downloadBtn').addEventListener('click', ()=>{
     document.getElementById('pdDate').textContent=new Date().toLocaleDateString('es-CL');
     document.getElementById('pdPrice').textContent=document.getElementById('headPrice').textContent;
-    document.getElementById('pdDims').textContent=VIEWS[currentView].dims+(isModified()?'  ·  medidas ajustadas en terreno (precio referencial)':'');
     window.print();
   });
 
@@ -829,308 +687,8 @@
     rig.style.transform=`rotateX(${curX}deg) rotateY(${curY}deg)`;
     requestAnimationFrame(frame);
   }
-
-  /* ===== editor de medidas en terreno ===== */
-  const UN={ A:{label:'Mueble A', u:VIEWS.A.units[0]}, B:{label:'Mueble B', u:VIEWS.BC.units[0]}, C:{label:'Mueble C', u:VIEWS.BC.units[1]} };
-  const VIEW_UNITS={ A:['A'], BC:['B','C'], COCINA:['A','B','C'] };
-  const ORIG={}; Object.keys(UN).forEach(k=>{ const u=UN[k].u; ORIG[k]={w:u.w,d:u.d,h:u.h,zoc:u.zoc,secs:u.secs.map(x=>x.w)}; });
-  const SEP0=55; let SEP=SEP0;
-  const ANCHOR={ aRight:aX+UN.A.u.w/2, aBack:aZ+UN.A.u.d/2, bcLeft:bcX-UN.B.u.w/2, bcBack:bcZ-UN.B.u.d/2 };
-  let STEP=1; const LS='dm_medidas_v1';
-  const r1=n=>Math.round(n*10)/10;
-  const fmt=n=>String(r1(n));
-  function sync(){
-    ['A','B','C'].forEach(k=>{
-      const u=UN[k].u;
-      u.w=r1(u.secs.reduce((a,x)=>a+x.w,0));
-      const usable=u.h-u.zoc;
-      u.secs.forEach(sec=>{
-        const rest=sec.items.slice(1).reduce((a,it)=>a+it.h,0);
-        sec.items[0].h=r1(Math.max(5,usable-rest));
-      });
-    });
-    const A=UN.A.u,B=UN.B.u,C=UN.C.u;
-    C.baseY=r1(B.h+CT+SEP); C.cz=-(B.d-C.d)/2;
-    aX=ANCHOR.aRight-A.w/2; aZ=ANCHOR.aBack-A.d/2;
-    bcX=ANCHOR.bcLeft+B.w/2; bcZ=ANCHOR.bcBack+B.d/2;
-    const D=u=>fmt(u.w)+'×'+fmt(u.d)+'×'+fmt(u.h);
-    VIEWS.A.dims=fmt(A.w)+' × '+fmt(A.d)+' × '+fmt(A.h)+' cm';
-    VIEWS.BC.dims='B '+D(B)+' · C '+D(C)+' · separación '+fmt(SEP);
-  }
-  function isModified(){
-    return SEP!==SEP0 || Object.keys(UN).some(k=>{ const u=UN[k].u,o=ORIG[k];
-      return u.d!==o.d||u.h!==o.h||u.zoc!==o.zoc||u.secs.some((x,i)=>x.w!==o.secs[i]); });
-  }
-  function save(){ try{ const o={SEP}; Object.keys(UN).forEach(k=>{const u=UN[k].u; o[k]={d:u.d,h:u.h,zoc:u.zoc,secs:u.secs.map(x=>x.w)};}); localStorage.setItem(LS,JSON.stringify(o)); }catch(e){} }
-  function load(){ try{
-    const o=JSON.parse(localStorage.getItem(LS)||'null'); if(!o) return;
-    const ok=(v,a,b)=>typeof v==='number'&&v>=a&&v<=b;
-    Object.keys(UN).forEach(k=>{ const u=UN[k].u,s=o[k]; if(!s) return;
-      if(ok(s.d,10,120)) u.d=s.d; if(ok(s.h,20,260)) u.h=s.h; if(ok(s.zoc,0,30)&&ORIG[k].zoc>0) u.zoc=s.zoc;
-      if(Array.isArray(s.secs)&&s.secs.length===u.secs.length&&s.secs.every(v=>ok(v,10,250))) u.secs.forEach((x,i)=>x.w=s.secs[i]); });
-    if(ok(o.SEP,0,200)) SEP=o.SEP;
-  }catch(e){} }
-  const secName=(sec,i)=>{ const t=sec.items.map(it=>it.t); const n='Módulo '+(i+1);
-    return t.includes('panel')?n+' · panel/campana' : t.includes('door2')?n+' · puertas + cajón' : n+' · puerta'; };
-  function fieldsFor(k){
-    const u=UN[k].u,o=ORIG[k]; const f=[];
-    f.push({lab:'Ancho total',min:20,max:400,orig:o.w,get:()=>u.w,set:v=>{ const fac=v/u.w; let acc=0;
-      u.secs.forEach((x,i)=>{ x.w=(i===u.secs.length-1)?r1(v-acc):r1(x.w*fac); acc+=x.w; }); }});
-    f.push({lab:'Fondo',min:10,max:120,orig:o.d,get:()=>u.d,set:v=>{u.d=v;}});
-    f.push({lab:'Alto',min:20,max:260,orig:o.h,get:()=>u.h,set:v=>{u.h=v;}});
-    if(o.zoc>0) f.push({lab:'Zócalo',min:0,max:30,orig:o.zoc,get:()=>u.zoc,set:v=>{u.zoc=v;}});
-    u.secs.forEach((sec,i)=>f.push({lab:secName(sec,i),min:10,max:250,orig:o.secs[i],get:()=>sec.w,set:v=>{sec.w=v;}}));
-    if(k==='C') f.push({lab:'Separación sobre B',min:0,max:200,orig:SEP0,get:()=>SEP,set:v=>{SEP=v;}});
-    return f;
-  }
-  let measRows=[];
-  function rebuildScene(){ buildView(currentView,true); }
-  function refreshMeas(skip){
-    measRows.forEach(r=>{
-      const v=r.f.get(), chg=Math.abs(v-r.f.orig)>1e-6;
-      if(r.input!==skip){ r.input.value=fmt(v); r.input.classList.remove('bad'); }
-      r.row.classList.toggle('chg',chg);
-      const d=r1(v-r.f.orig);
-      r.orig.textContent=chg?('orig '+fmt(r.f.orig)+' · '+(d>0?'+':'')+fmt(d)):'orig '+fmt(r.f.orig);
-    });
-    document.getElementById('measNote').hidden=!isModified();
-  }
-  function commit(f,v,skip){
-    v=r1(v); if(!(v>=f.min&&v<=f.max)) return false;
-    f.set(v); sync(); rebuildScene(); refreshMeas(skip); save(); return true;
-  }
-  function renderMeas(){
-    const body=document.getElementById('measBody'); body.innerHTML=''; measRows=[];
-    const wrap=document.createElement('div'); wrap.style.cssText='display:flex;flex-direction:column;gap:10px';
-    (VIEW_UNITS[currentView]||[]).forEach(k=>{
-      const card=document.createElement('div'); card.className='ucard';
-      card.innerHTML='<h3>'+UN[k].label+'</h3>';
-      fieldsFor(k).forEach(f=>{
-        const row=document.createElement('div'); row.className='mrow';
-        const lab=document.createElement('div'); lab.className='lab';
-        lab.appendChild(document.createTextNode(f.lab));
-        const orig=document.createElement('span'); orig.className='orig'; lab.appendChild(orig);
-        const stp=document.createElement('div'); stp.className='stp';
-        const mk=(t,dir,al)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=t; b.setAttribute('aria-label',al+' '+f.lab); b.dataset.dir=dir; return b; };
-        const minus=mk('−',-1,'Disminuir'), plus=mk('+',1,'Aumentar');
-        const input=document.createElement('input'); input.type='text'; input.inputMode='decimal'; input.autocomplete='off';
-        input.setAttribute('aria-label',UN[k].label+' '+f.lab+' (cm)'); input.enterKeyHint='done';
-        const bump=dir=>commit(f, f.get()+dir*STEP, null);
-        [minus,plus].forEach(b=>{
-          let t1=null,t2=null; const stop=()=>{ clearTimeout(t1); clearInterval(t2); t1=t2=null; };
-          b.addEventListener('pointerdown',e=>{ e.preventDefault(); if(input===document.activeElement) input.blur(); stop(); bump(+b.dataset.dir);
-            t1=setTimeout(()=>{ t2=setInterval(()=>{ if(!bump(+b.dataset.dir)) stop(); },80); },420); });
-          ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));
-          b.addEventListener('click',e=>{ if(e.detail===0) bump(+b.dataset.dir); }); // teclado
-          b.addEventListener('contextmenu',e=>e.preventDefault());
-        });
-        input.addEventListener('focus',()=>setTimeout(()=>input.select(),0));
-        input.addEventListener('input',()=>{
-          const n=parseFloat(input.value.replace(',','.'));
-          if(isNaN(n)||!commit(f,n,input)) input.classList.add('bad'); else input.classList.remove('bad'); });
-        input.addEventListener('blur',()=>refreshMeas(null));
-        input.addEventListener('keydown',e=>{ if(e.key==='Enter') input.blur();
-          if(e.key==='ArrowUp'){ e.preventDefault(); bump(1);} if(e.key==='ArrowDown'){ e.preventDefault(); bump(-1);} });
-        stp.append(minus,input,plus); row.append(lab,stp); card.appendChild(row);
-        measRows.push({f,row,input,orig});
-      });
-      wrap.appendChild(card);
-    });
-    body.appendChild(wrap); refreshMeas(null);
-  }
-  document.getElementById('stepSeg').addEventListener('click',e=>{
-    const b=e.target.closest('button'); if(!b) return; STEP=parseFloat(b.dataset.s);
-    [...b.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b))); });
-  document.getElementById('measReset').addEventListener('click',()=>{
-    if(!isModified()||!confirm('¿Volver a las medidas originales?')) return;
-    Object.keys(UN).forEach(k=>{ const u=UN[k].u,o=ORIG[k]; u.d=o.d;u.h=o.h;u.zoc=o.zoc; u.secs.forEach((x,i)=>x.w=o.secs[i]); });
-    SEP=SEP0; sync(); rebuildScene(); renderMeas(); save(); });
-  (function(){ const h=document.querySelector('header'); const set=()=>document.documentElement.style.setProperty('--hh',h.offsetHeight+'px'); set(); window.addEventListener('resize',set); })();
-  load(); sync();
-
-  /* ===== murallas: plomo y rectitud (esquinero con láser horizontal) ===== */
-  const WLS='dm_murallas_v1';
-  const SERIES=[
-    {k:'n', t:'Nivel · láser horizontal', pl:'cm desde la esquina de partida', def:p=>[0,p.len],
-     hint:'Pon el láser en una esquina y mide dónde choca en la esquina contraria. Lectura en mm sobre la línea del láser: + sube, − baja. El primer punto es la referencia.'},
-    {k:'r', t:'Rectitud · a lo largo', pl:'cm desde la esquina de partida', def:p=>[0,p.len/2,p.len],
-     hint:'Distancia (mm) de la muralla a la línea de referencia en cada punto. + hacia afuera, − hacia adentro.'},
-    {k:'pl', t:'Plomo · en altura', pl:'cm de altura desde el piso', def:p=>[0,p.h],
-     hint:'Desvío (mm) de la muralla respecto de la vertical a cada altura. + hacia afuera, − hacia adentro.'}
-  ];
-  const WALL_DEF=[
-    {name:'Fondo (B+C)', len:440},{name:'Derecha (ventana)', len:210},{name:'Frente', len:440},{name:'Izquierda', len:210}];
-  let TOLW=3, activeWall=0, WALLS=[];
-  function newWalls(){
-    return WALL_DEF.map(w=>{ const o={name:w.name,len:w.len,h:240,note:'',s:{}};
-      SERIES.forEach(se=>{ o.s[se.k]=se.def(o).map(p=>({p:r1(p),v:null})); }); return o; });
-  }
-  function loadWalls(){
-    WALLS=newWalls();
-    try{ const o=JSON.parse(localStorage.getItem(WLS)||'null'); if(!o||!Array.isArray(o.w)||o.w.length!==4) return;
-      TOLW=[2,3,5].includes(o.tol)?o.tol:3;
-      o.w.forEach((w,i)=>{ const d=WALLS[i];
-        if(typeof w.len==='number'&&w.len>0) d.len=w.len; if(typeof w.h==='number'&&w.h>0) d.h=w.h; d.note=String(w.note||'').slice(0,500);
-        SERIES.forEach(se=>{ const a=w.s&&w.s[se.k]; if(Array.isArray(a)&&a.length) d.s[se.k]=a.slice(0,30).map(x=>({p:+x.p||0,v:(typeof x.v==='number')?x.v:null})); }); });
-    }catch(e){}
-    document.querySelectorAll('#tolSeg button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.t===TOLW)));
-  }
-  function saveWalls(){ try{ localStorage.setItem(WLS,JSON.stringify({tol:TOLW,w:WALLS})); }catch(e){} }
-  function sStat(arr){
-    const v=arr.filter(x=>x.v!==null); if(v.length<2) return null;
-    const base=v[0].v, devs=v.map(x=>r1(x.v-base));
-    const mx=Math.max(...devs.map(Math.abs)); const span=Math.abs(v[v.length-1].p-v[0].p)/100;
-    return {mx, last:devs[devs.length-1], perM:span>0?r1(mx/span):null, bad:mx>TOLW};
-  }
-  function wStatus(w){ let any=false,bad=false; SERIES.forEach(se=>{ const st=sStat(w.s[se.k]); if(st){ any=true; if(st.bad) bad=true; } }); return any?(bad?'warn':'ok'):''; }
-  function wMax(w){ let m=null; SERIES.forEach(se=>{ const st=sStat(w.s[se.k]); if(st) m=Math.max(m||0,st.mx); }); return m; }
-  function drawWallBars(plan,ps){
-    const W=ROOM.L*ps, H=ROOM.W*ps, T=26, g=6;
-    const pos=[ {l:0,t:-T-g,w:W,h:T}, {l:W+g,t:0,w:T,h:H,v:1}, {l:0,t:H+g,w:W,h:T}, {l:-T-g,t:0,w:T,h:H,v:1} ];
-    WALLS.forEach((w,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='wbar'+(wStatus(w)?' '+wStatus(w):'')+(pos[i].v?' v':'');
-      b.style.cssText+=`left:${pos[i].l}px;top:${pos[i].t}px;width:${pos[i].w}px;height:${pos[i].h}px`;
-      const m=wMax(w); b.textContent=(i+1)+' · '+w.name+(m!==null?' · '+fmt(m)+' mm':'');
-      b.setAttribute('aria-pressed',String(i===activeWall)); b.setAttribute('aria-label','Muralla '+(i+1)+' '+w.name);
-      b.addEventListener('click',()=>{ activeWall=i; refreshWallsUI(); });
-      plan.appendChild(b); });
-  }
-  function refreshWallsUI(){
-    const plan=document.getElementById('wallPlan');
-    if(plan){ plan.querySelectorAll('.wbar').forEach(x=>x.remove()); drawWallBars(plan,plan._ps); }
-    const seg=document.getElementById('wallSeg'); seg.innerHTML='';
-    WALLS.forEach((w,i)=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('role','tab'); b.setAttribute('aria-selected',String(i===activeWall));
-      b.innerHTML='<i class="'+wStatus(w)+'"></i>M'+(i+1)+'<br>'+w.name.split(' ')[0]; b.addEventListener('click',()=>{ activeWall=i; refreshWallsUI(); renderWallBody(); }); seg.appendChild(b); });
-  }
-  function renderWalls(){ refreshWallsUI(); renderWallBody(); }
-  const numIn=(val,cls)=>{ const i=document.createElement('input'); i.type='text'; i.inputMode='decimal'; i.autocomplete='off'; if(cls) i.className=cls; i.value=val; return i; };
-  const parse=t=>{ const n=parseFloat(String(t).replace(',','.')); return isNaN(n)?null:n; };
-  function renderWallBody(){
-    const body=document.getElementById('wallBody'); body.innerHTML=''; const w=WALLS[activeWall];
-    const head=document.createElement('div'); head.className='sercard';
-    head.innerHTML='<h3>Muralla '+(activeWall+1)+' · '+w.name+'</h3>';
-    [['Largo (cm)','len'],['Alto (cm)','h']].forEach(([lab,key])=>{
-      const f=document.createElement('div'); f.className='wfield'; const l=document.createElement('label'); l.textContent=lab;
-      const i=numIn(fmt(w[key]),'num'); i.addEventListener('input',()=>{ const n=parse(i.value); if(n&&n>20&&n<2000){ w[key]=n; saveWalls(); } });
-      f.append(l,i); head.appendChild(f); });
-    body.appendChild(head);
-    const sum=()=>{}; 
-    SERIES.forEach(se=>{
-      const card=document.createElement('div'); card.className='sercard';
-      card.innerHTML='<h3>'+se.t+'</h3><p class="hint">'+se.hint+'</p>';
-      const list=document.createElement('div'); list.style.cssText='display:flex;flex-direction:column;gap:8px';
-      const summ=document.createElement('div'); summ.className='ssum';
-      const arr=w.s[se.k];
-      const upd=()=>{
-        const st=sStat(arr);
-        summ.className='ssum'+(st?(st.bad?' warn':' ok'):'');
-        summ.textContent=st?('Desvío máx. '+fmt(st.mx)+' mm · extremo '+(st.last>0?'+':'')+fmt(st.last)+' mm'+(st.perM!==null?' · '+fmt(st.perM)+' mm/m':'')+(st.bad?' · fuera de tolerancia':' · dentro de tolerancia')):'Ingresa al menos 2 lecturas.';
-        const base=arr.find(x=>x.v!==null);
-        list.querySelectorAll('.rd').forEach((el,i)=>{ const dv=el.querySelector('.dv'), x=arr[i];
-          if(x.v===null||!base){ dv.textContent=''; dv.className='dv'; return; }
-          const d=r1(x.v-base.v); dv.textContent=(x===base)?'referencia':('Δ '+(d>0?'+':'')+fmt(d)+' mm'); dv.className='dv'+(x===base?'':(Math.abs(d)>TOLW?' warn':' ok')); });
-        refreshWallsUI2();
-      };
-      const addRow=(x,idx)=>{
-        const el=document.createElement('div'); el.className='rd';
-        const h=document.createElement('div'); h.className='rd-h'; h.append(document.createTextNode('Pos.'));
-        const pi=numIn(fmt(x.p)); pi.addEventListener('input',()=>{ const n=parse(pi.value); if(n!==null&&n>=0){ x.p=n; saveWalls(); upd(); } });
-        const dv=document.createElement('span'); dv.className='dv';
-        const del=document.createElement('button'); del.type='button'; del.className='x'; del.textContent='×'; del.setAttribute('aria-label','Quitar punto');
-        del.addEventListener('click',()=>{ if(arr.length<=1) return; arr.splice(arr.indexOf(x),1); saveWalls(); renderWallBody(); });
-        h.append(pi,document.createTextNode('cm'),dv,del);
-        const b=document.createElement('div'); b.className='rd-b';
-        const vi=numIn(x.v===null?'':fmt(x.v)); vi.placeholder='mm'; vi.setAttribute('aria-label','Lectura en mm');
-        const mk=(t,d)=>{ const bt=document.createElement('button'); bt.type='button'; bt.textContent=t; bt.setAttribute('aria-label',d>0?'Subir 1 mm':'Bajar 1 mm');
-          let t1,t2; const stop=()=>{clearTimeout(t1);clearInterval(t2);};
-          const bump=()=>{ x.v=r1((x.v||0)+d*WSTEP); vi.value=fmt(x.v); vi.classList.remove('bad'); saveWalls(); upd(); };
-          bt.addEventListener('pointerdown',e=>{ e.preventDefault(); stop(); bump(); t1=setTimeout(()=>{t2=setInterval(bump,90);},420); });
-          ['pointerup','pointerleave','pointercancel'].forEach(ev=>bt.addEventListener(ev,stop));
-          bt.addEventListener('click',e=>{ if(e.detail===0) bump(); }); return bt; };
-        const sg=document.createElement('button'); sg.type='button'; sg.textContent='±'; sg.setAttribute('aria-label','Cambiar signo');
-        sg.addEventListener('click',()=>{ if(x.v===null) return; x.v=-x.v; vi.value=fmt(x.v); saveWalls(); upd(); });
-        vi.addEventListener('focus',()=>setTimeout(()=>vi.select(),0));
-        vi.addEventListener('input',()=>{ if(vi.value.trim()===''||vi.value==='-'){ x.v=null; vi.classList.remove('bad'); saveWalls(); upd(); return; }
-          const n=parse(vi.value); if(n===null||Math.abs(n)>500){ vi.classList.add('bad'); return; } vi.classList.remove('bad'); x.v=n; saveWalls(); upd(); });
-        vi.addEventListener('keydown',e=>{ if(e.key==='Enter') vi.blur(); });
-        b.append(mk('−',-1),sg,vi,mk('+',1));
-        el.append(h,b); list.appendChild(el);
-      };
-      arr.forEach(addRow);
-      const add=document.createElement('button'); add.type='button'; add.className='addrd'; add.textContent='+ Agregar punto';
-      add.addEventListener('click',()=>{ const last=arr[arr.length-1]; arr.push({p:last?last.p:0,v:null}); saveWalls(); renderWallBody(); });
-      card.append(list,add,summ); body.appendChild(card); upd();
-    });
-    const nc=document.createElement('div'); nc.className='sercard wfield'; nc.innerHTML='<h3 style="width:100%">Notas</h3>';
-    const ta=document.createElement('textarea'); ta.value=w.note; ta.placeholder='Observaciones de esta muralla…'; ta.maxLength=500;
-    ta.addEventListener('input',()=>{ w.note=ta.value; saveWalls(); }); nc.appendChild(ta); body.appendChild(nc);
-  }
-  let WSTEP=1;
-  function refreshWallsUI2(){ const plan=document.getElementById('wallPlan');
-    if(plan){ plan.querySelectorAll('.wbar').forEach(x=>x.remove()); drawWallBars(plan,plan._ps); }
-    document.querySelectorAll('#wallSeg button').forEach((b,i)=>{ const d=b.querySelector('i'); if(d) d.className=wStatus(WALLS[i]); }); }
-  document.getElementById('tolSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; TOLW=+b.dataset.t;
-    [...b.parentNode.querySelectorAll('button')].forEach(x=>x.setAttribute('aria-pressed',String(x===b))); saveWalls(); renderWalls(); });
-  function wallSummary(){
-    const L=['DM Studio · Plomo y rectitud de murallas ('+new Date().toLocaleDateString('es-CL')+') · tolerancia ±'+TOLW+' mm'];
-    WALLS.forEach((w,i)=>{ L.push('','M'+(i+1)+' '+w.name+' (largo '+fmt(w.len)+' cm, alto '+fmt(w.h)+' cm)');
-      SERIES.forEach(se=>{ const pts=w.s[se.k].filter(x=>x.v!==null); if(!pts.length) return; const st=sStat(w.s[se.k]);
-        L.push('  '+se.t+': '+pts.map(x=>fmt(x.p)+'cm='+(x.v>0?'+':'')+fmt(x.v)).join(' · ')+(st?'  → máx '+fmt(st.mx)+' mm'+(st.bad?' (FUERA)':' (ok)'):'')); });
-      if(w.note) L.push('  Nota: '+w.note); });
-    return L.join('\n');
-  }
-  document.getElementById('wallCopy').addEventListener('click',async e=>{ const b=e.currentTarget, t=wallSummary();
-    try{ await navigator.clipboard.writeText(t); b.textContent='Copiado ✓'; }catch(err){ prompt('Copia el resumen:',t); }
-    setTimeout(()=>b.textContent='Copiar resumen',1500); });
-  document.getElementById('wallReset').addEventListener('click',()=>{ if(!confirm('¿Borrar todas las lecturas de las 4 murallas?')) return;
-    WALLS=newWalls(); saveWalls(); renderWalls(); });
-  loadWalls();
-
-  /* ===== exportar lámina PDF (respaldo de medidas y murallas) ===== */
-  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const sg=n=>(n>0?'+':'')+fmt(n);
-  function buildSheet(){
-    let h='<div class="pd-head"><div class="pd-brand">DM STUDIO</div><div class="pd-sub">Lámina de terreno · '+new Date().toLocaleString('es-CL',{dateStyle:'short',timeStyle:'short'})+'</div></div>';
-    h+='<h2>Medidas de muebles (cm)</h2><div class="grid2">';
-    ['A','B','C'].forEach(k=>{
-      h+='<div><h3>'+UN[k].label+'</h3><table><tr><th>Medida</th><th class="n">Original</th><th class="n">Terreno</th><th class="n">Δ</th></tr>';
-      fieldsFor(k).forEach(f=>{ const v=f.get(), d=r1(v-f.orig);
-        h+='<tr><td>'+esc(f.lab)+'</td><td class="n">'+fmt(f.orig)+'</td><td class="n">'+fmt(v)+'</td><td class="n'+(d?' bad':'')+'">'+(d?sg(d):'—')+'</td></tr>'; });
-      h+='</table></div>'; });
-    h+='</div>';
-    h+='<h2>Plomo y rectitud de murallas · tolerancia ±'+TOLW+' mm</h2>';
-    const col={ok:'#5fae7a',warn:'#d1624f','':'#999'};
-    const W=220,H=110,pad=10, bw=(i)=>col[wStatus(WALLS[i])];
-    h+='<svg width="280" height="140" viewBox="0 0 280 140" style="float:right;margin:0 0 6px 10px"><rect x="20" y="20" width="'+W+'" height="'+H+'" fill="none" stroke="#bbb"/>'
-      +'<line x1="20" y1="14" x2="'+(20+W)+'" y2="14" stroke="'+bw(0)+'" stroke-width="6"/><line x1="'+(20+W+6)+'" y1="20" x2="'+(20+W+6)+'" y2="'+(20+H)+'" stroke="'+bw(1)+'" stroke-width="6"/>'
-      +'<line x1="20" y1="'+(20+H+6)+'" x2="'+(20+W)+'" y2="'+(20+H+6)+'" stroke="'+bw(2)+'" stroke-width="6"/><line x1="14" y1="20" x2="14" y2="'+(20+H)+'" stroke="'+bw(3)+'" stroke-width="6"/>'
-      +'<text x="'+(20+W/2)+'" y="10" font-size="9" text-anchor="middle">M1</text><text x="'+(20+W+16)+'" y="'+(20+H/2)+'" font-size="9">M2</text><text x="'+(20+W/2)+'" y="'+(H+40)+'" font-size="9" text-anchor="middle">M3</text><text x="0" y="'+(20+H/2)+'" font-size="9">M4</text></svg>';
-    h+='<p class="sm">Verde: dentro de tolerancia · Rojo: fuera · Gris: sin lecturas.</p>';
-    WALLS.forEach((w,i)=>{
-      const m=wMax(w), stt=wStatus(w);
-      h+='<div class="wall" style="clear:both"><h3>M'+(i+1)+' · '+esc(w.name)+' <span style="font-weight:400;color:#666">(largo '+fmt(w.len)+' cm · alto '+fmt(w.h)+' cm)</span> '
-        +(stt?'<span class="'+(stt==='warn'?'bad':'good')+'">'+(stt==='warn'?'FUERA':'OK')+' · máx '+fmt(m)+' mm</span>':'<span style="color:#888">sin lecturas</span>')+'</h3>';
-      h+='<div class="grid2" style="grid-template-columns:1fr 1fr 1fr">';
-      SERIES.forEach(se=>{
-        const arr=w.s[se.k], base=arr.find(x=>x.v!==null), st=sStat(arr);
-        h+='<div><div class="sm"><b>'+esc(se.t.split(' · ')[0])+'</b></div><table><tr><th class="n">Pos. cm</th><th class="n">Lect. mm</th><th class="n">Δ mm</th></tr>';
-        arr.forEach(x=>{ const d=(x.v!==null&&base)?r1(x.v-base.v):null;
-          h+='<tr><td class="n">'+fmt(x.p)+'</td><td class="n">'+(x.v===null?'—':sg(x.v))+'</td><td class="n'+(d!==null&&Math.abs(d)>TOLW?' bad':'')+'">'+(d===null?'':(x===base?'ref.':sg(d)))+'</td></tr>'; });
-        h+='</table>'+(st?'<div class="sm '+(st.bad?'bad':'good')+'">máx '+fmt(st.mx)+' mm'+(st.perM!==null?' · '+fmt(st.perM)+' mm/m':'')+'</div>':'')+'</div>'; });
-      h+='</div>'+(w.note?'<div class="sm">Nota: '+esc(w.note)+'</div>':'')+'</div>'; });
-    h+='<div class="pd-foot">DM Studio · lámina de respaldo de medidas en terreno · los precios del cotizador no se recalculan con estas medidas</div>';
-    return h;
-  }
-  function exportSheet(){
-    document.getElementById('sheetDoc').innerHTML=buildSheet();
-    document.body.dataset.print='sheet';
-    const done=()=>{ delete document.body.dataset.print; window.removeEventListener('afterprint',done); };
-    window.addEventListener('afterprint',done);
-    window.print();
-  }
-  ['measExport','wallExport'].forEach(id=>document.getElementById(id).addEventListener('click',exportSheet));
-  buildView('A'); renderMeas();
+  buildView('A');
   requestAnimationFrame(frame);   // arrastra para girar; se queda donde lo dejas
-  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>

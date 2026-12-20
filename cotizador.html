@@ -230,7 +230,21 @@
     .pd-sw{width:34px;height:34px;border-radius:6px;object-fit:cover;vertical-align:middle;margin-right:12px;border:1px solid #ccc}
     .pd-total{display:flex;justify-content:space-between;font-size:20px;font-weight:700;margin-top:24px;border-top:2px solid #111;padding-top:14px}
     .pd-foot{font-family:var(--mono);font-size:10px;color:#888;letter-spacing:.08em;margin-top:34px}
+    body[data-print="sheet"] .print-doc{display:none !important}
+    body[data-print="sheet"] .sheet-doc{display:block !important}
+    .sheet-doc{color:#111;font-family:var(--ui);font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .sheet-doc h2{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;margin:16px 0 6px;border-bottom:1px solid #111;padding-bottom:3px}
+    .sheet-doc h3{font-size:12px;margin:10px 0 4px}
+    .sheet-doc table{width:100%;border-collapse:collapse;margin-bottom:4px}
+    .sheet-doc th,.sheet-doc td{border-bottom:1px solid #ddd;padding:3px 6px;text-align:left;font-size:10.5px}
+    .sheet-doc th{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#666}
+    .sheet-doc td.n,.sheet-doc th.n{text-align:right;font-family:var(--mono)}
+    .sheet-doc .bad{color:#b3261e;font-weight:700} .sheet-doc .good{color:#1b7a43}
+    .sheet-doc .wall{break-inside:avoid;margin-bottom:8px}
+    .sheet-doc .sm{font-family:var(--mono);font-size:10px;margin:2px 0}
+    .sheet-doc .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
   }
+  .sheet-doc{display:none}
   @media (max-width:860px){
     .app{grid-template-columns:1fr}
     .panel{border-left:0;border-top:1px solid var(--line)}
@@ -282,7 +296,8 @@
           </div></div>
         <div class="wseg" id="wallSeg" role="tablist"></div>
         <div id="wallBody" style="display:flex;flex-direction:column;gap:12px"></div>
-        <button class="dl" id="wallCopy" style="margin-top:0">Copiar resumen</button>
+        <button class="dl" id="wallExport" style="margin-top:0">Exportar lámina · PDF</button>
+        <button class="ghost" id="wallCopy">Copiar resumen</button>
         <button class="ghost" id="wallReset">Borrar todas las lecturas</button>
       </div>
 
@@ -293,6 +308,7 @@
           </div></div>
         <div id="measBody"></div>
         <p class="meas-note" id="measNote" hidden>Medidas modificadas: el precio mostrado es referencial y no se recalcula.</p>
+        <button class="dl" id="measExport" style="margin-top:0">Exportar lámina · PDF</button>
         <button class="ghost" id="measReset">Restablecer medidas originales</button>
       </div>
 
@@ -318,6 +334,7 @@
     </aside>
   </div>
 
+  <div class="sheet-doc" id="sheetDoc" aria-hidden="true"></div>
   <div class="print-doc" id="printDoc" aria-hidden="true">
     <div class="pd-head"><div class="pd-brand">DM STUDIO</div><div class="pd-sub">Cotización preliminar</div></div>
     <div class="pd-title" id="pdTitle">Mueble A</div>
@@ -1067,6 +1084,50 @@
   document.getElementById('wallReset').addEventListener('click',()=>{ if(!confirm('¿Borrar todas las lecturas de las 4 murallas?')) return;
     WALLS=newWalls(); saveWalls(); renderWalls(); });
   loadWalls();
+
+  /* ===== exportar lámina PDF (respaldo de medidas y murallas) ===== */
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const sg=n=>(n>0?'+':'')+fmt(n);
+  function buildSheet(){
+    let h='<div class="pd-head"><div class="pd-brand">DM STUDIO</div><div class="pd-sub">Lámina de terreno · '+new Date().toLocaleString('es-CL',{dateStyle:'short',timeStyle:'short'})+'</div></div>';
+    h+='<h2>Medidas de muebles (cm)</h2><div class="grid2">';
+    ['A','B','C'].forEach(k=>{
+      h+='<div><h3>'+UN[k].label+'</h3><table><tr><th>Medida</th><th class="n">Original</th><th class="n">Terreno</th><th class="n">Δ</th></tr>';
+      fieldsFor(k).forEach(f=>{ const v=f.get(), d=r1(v-f.orig);
+        h+='<tr><td>'+esc(f.lab)+'</td><td class="n">'+fmt(f.orig)+'</td><td class="n">'+fmt(v)+'</td><td class="n'+(d?' bad':'')+'">'+(d?sg(d):'—')+'</td></tr>'; });
+      h+='</table></div>'; });
+    h+='</div>';
+    h+='<h2>Plomo y rectitud de murallas · tolerancia ±'+TOLW+' mm</h2>';
+    const col={ok:'#5fae7a',warn:'#d1624f','':'#999'};
+    const W=220,H=110,pad=10, bw=(i)=>col[wStatus(WALLS[i])];
+    h+='<svg width="280" height="140" viewBox="0 0 280 140" style="float:right;margin:0 0 6px 10px"><rect x="20" y="20" width="'+W+'" height="'+H+'" fill="none" stroke="#bbb"/>'
+      +'<line x1="20" y1="14" x2="'+(20+W)+'" y2="14" stroke="'+bw(0)+'" stroke-width="6"/><line x1="'+(20+W+6)+'" y1="20" x2="'+(20+W+6)+'" y2="'+(20+H)+'" stroke="'+bw(1)+'" stroke-width="6"/>'
+      +'<line x1="20" y1="'+(20+H+6)+'" x2="'+(20+W)+'" y2="'+(20+H+6)+'" stroke="'+bw(2)+'" stroke-width="6"/><line x1="14" y1="20" x2="14" y2="'+(20+H)+'" stroke="'+bw(3)+'" stroke-width="6"/>'
+      +'<text x="'+(20+W/2)+'" y="10" font-size="9" text-anchor="middle">M1</text><text x="'+(20+W+16)+'" y="'+(20+H/2)+'" font-size="9">M2</text><text x="'+(20+W/2)+'" y="'+(H+40)+'" font-size="9" text-anchor="middle">M3</text><text x="0" y="'+(20+H/2)+'" font-size="9">M4</text></svg>';
+    h+='<p class="sm">Verde: dentro de tolerancia · Rojo: fuera · Gris: sin lecturas.</p>';
+    WALLS.forEach((w,i)=>{
+      const m=wMax(w), stt=wStatus(w);
+      h+='<div class="wall" style="clear:both"><h3>M'+(i+1)+' · '+esc(w.name)+' <span style="font-weight:400;color:#666">(largo '+fmt(w.len)+' cm · alto '+fmt(w.h)+' cm)</span> '
+        +(stt?'<span class="'+(stt==='warn'?'bad':'good')+'">'+(stt==='warn'?'FUERA':'OK')+' · máx '+fmt(m)+' mm</span>':'<span style="color:#888">sin lecturas</span>')+'</h3>';
+      h+='<div class="grid2" style="grid-template-columns:1fr 1fr 1fr">';
+      SERIES.forEach(se=>{
+        const arr=w.s[se.k], base=arr.find(x=>x.v!==null), st=sStat(arr);
+        h+='<div><div class="sm"><b>'+esc(se.t.split(' · ')[0])+'</b></div><table><tr><th class="n">Pos. cm</th><th class="n">Lect. mm</th><th class="n">Δ mm</th></tr>';
+        arr.forEach(x=>{ const d=(x.v!==null&&base)?r1(x.v-base.v):null;
+          h+='<tr><td class="n">'+fmt(x.p)+'</td><td class="n">'+(x.v===null?'—':sg(x.v))+'</td><td class="n'+(d!==null&&Math.abs(d)>TOLW?' bad':'')+'">'+(d===null?'':(x===base?'ref.':sg(d)))+'</td></tr>'; });
+        h+='</table>'+(st?'<div class="sm '+(st.bad?'bad':'good')+'">máx '+fmt(st.mx)+' mm'+(st.perM!==null?' · '+fmt(st.perM)+' mm/m':'')+'</div>':'')+'</div>'; });
+      h+='</div>'+(w.note?'<div class="sm">Nota: '+esc(w.note)+'</div>':'')+'</div>'; });
+    h+='<div class="pd-foot">DM Studio · lámina de respaldo de medidas en terreno · los precios del cotizador no se recalculan con estas medidas</div>';
+    return h;
+  }
+  function exportSheet(){
+    document.getElementById('sheetDoc').innerHTML=buildSheet();
+    document.body.dataset.print='sheet';
+    const done=()=>{ delete document.body.dataset.print; window.removeEventListener('afterprint',done); };
+    window.addEventListener('afterprint',done);
+    window.print();
+  }
+  ['measExport','wallExport'].forEach(id=>document.getElementById(id).addEventListener('click',exportSheet));
   buildView('A'); renderMeas();
   requestAnimationFrame(frame);   // arrastra para girar; se queda donde lo dejas
   if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{});
